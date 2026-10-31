@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/ayur_ui.dart';
 
 class TodayPosesDetailScreen extends StatelessWidget {
   const TodayPosesDetailScreen({super.key});
@@ -55,77 +57,98 @@ class TodayPosesDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Today's Yoga Poses"),
-        backgroundColor:const Color.fromARGB(179, 209, 214, 214),
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: poses.length,
         itemBuilder: (context, index) {
           final pose = poses[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 20),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-            elevation: 5,
-            clipBehavior: Clip.hardEdge,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: AyurCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      // Pose title
-                      Text(
-                        pose['title'],
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                      // Pose number
+                      Container(
+                        width: 32,
+                        height: 32,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-
-                      // Pose description
-                      Text(
-                        pose['description'],
-                        style: const TextStyle(fontSize: 14, color: Colors.black87),
-                      ),
-                      const SizedBox(height: 12),
-
-                      const Text(
-                        'Tasks:',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-
-                      // Task list
-                      ...List.generate(
-                        pose['tasks'].length,
-                        (taskIndex) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 3.0),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.check_circle_outline,
-                                  color: Colors.teal, size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  pose['tasks'][taskIndex],
-                                  style: const TextStyle(fontSize: 14),
-                                ),
-                              ),
-                            ],
+                        child: Text(
+                          '${index + 1}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
                           ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      // Pose title
+                      Expanded(
+                        child: Text(
+                          pose['title'],
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(
+                                color: AppColors.primaryDark,
+                                fontSize: 18,
+                              ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+
+                  // Pose description
+                  Text(
+                    pose['description'],
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColors.textMuted, height: 1.4),
+                  ),
+                  const SizedBox(height: 12),
+                  const OrnamentDivider(),
+                  const SizedBox(height: 10),
+
+                  const Text(
+                    'Steps',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                      color: AppColors.terracotta,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+
+                  // Task list
+                  ...List.generate(
+                    pose['tasks'].length,
+                    (taskIndex) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.eco,
+                              color: AppColors.kapha, size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              pose['tasks'][taskIndex],
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },

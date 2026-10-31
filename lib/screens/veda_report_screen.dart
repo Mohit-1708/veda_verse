@@ -1,7 +1,12 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+import 'package:veda_verse/screens/personalized_plan_screen.dart';
 import 'package:veda_verse/screens/quiz_screen.dart';
+import 'package:veda_verse/services/report_storage.dart';
+import '../theme/app_theme.dart';
+import '../widgets/ayur_ui.dart';
 
 class VedaReportScreen extends StatefulWidget {
   const VedaReportScreen({super.key});
@@ -11,15 +16,12 @@ class VedaReportScreen extends StatefulWidget {
 }
 
 class _VedaReportScreenState extends State<VedaReportScreen> {
-  
-  
-  List<File> _mediaFiles = [];
+  final List<File> _mediaFiles = [];
 
   double _stressLevel = 2;
-  List<String> _selectedDietPrefs = [];
+  final List<String> _selectedDietPrefs = [];
   String? _selectedGoal;
 
-  
   final List<String> _dietPrefs = [
     "Vegan",
     "Vegetarian",
@@ -51,242 +53,442 @@ class _VedaReportScreenState extends State<VedaReportScreen> {
     setState(() => _mediaFiles.removeAt(index));
   }
 
-  
+  SavedDoshaResult? _doshaResult;
+  PersonalizedPlan? _lastPlan;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedReports();
+  }
+
+  Future<void> _loadSavedReports() async {
+    final doshaResult = await ReportStorage.loadDoshaResult();
+    final lastPlan = await ReportStorage.loadPlan();
+    if (!mounted) return;
+    setState(() {
+      _doshaResult = doshaResult;
+      _lastPlan = lastPlan;
+    });
+  }
+
+  Future<void> _openQuiz() async {
+    final saved = await Navigator.push<SavedDoshaResult>(
+      context,
+      MaterialPageRoute(builder: (context) => const QuizScreen()),
+    );
+    if (saved != null && mounted) {
+      setState(() => _doshaResult = saved);
+    }
+  }
+
+  Future<void> _getPersonalizedPlan() async {
+    if (_doshaResult == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please take the Dosha quiz first."),
+          backgroundColor: AppColors.terracotta,
+        ),
+      );
+      return;
+    }
+
+    final plan = PersonalizedPlan(
+      result: _doshaResult!.result,
+      stressLevel: _stressLevel.toInt(),
+      dietPrefs: List.of(_selectedDietPrefs),
+      goal: _selectedGoal,
+      createdAt: DateTime.now(),
+    );
+    await ReportStorage.savePlan(plan);
+    if (!mounted) return;
+    setState(() => _lastPlan = plan);
+    _openPlan(plan);
+  }
+
+  void _openPlan(PersonalizedPlan plan) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PersonalizedPlanScreen(plan: plan),
+      ),
+    );
+  }
+
+  Widget _doshaResultCard(SavedDoshaResult saved) {
+    final dominant = saved.result.dominant;
+    return AyurCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: doshaColors[dominant]!.withValues(alpha: 0.15),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.spa, color: doshaColors[dominant], size: 22),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                "Your Prakriti: ",
+                style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+              ),
+              Text(
+                dominant.toUpperCase(),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: 22,
+                      letterSpacing: 1.5,
+                      color: doshaColors[dominant],
+                    ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          DoshaBars(result: saved.result),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  "Taken ${DateFormat('d MMM yyyy').format(saved.takenAt)}",
+                  style:
+                      const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _openQuiz,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text("Retake Quiz"),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-   
-
     return Scaffold(
-      backgroundColor:const Color.fromARGB(179, 209, 214, 214),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 8),
                   Center(
-                    child: Text(
-                      "Wellness Report",
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: const Color.fromARGB(245, 54, 111, 139),
+                    child: Column(
+                      children: [
+                        Text(
+                          "Wellness Report",
+                          style: Theme.of(context)
+                              .textTheme
+                              .headlineMedium
+                              ?.copyWith(color: AppColors.primaryDark),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          "Know your nature · Restore your balance",
+                          style: TextStyle(
+                              color: AppColors.textMuted, fontSize: 13),
+                        ),
+                        const SizedBox(height: 10),
+                        const OrnamentDivider(width: 100),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 26),
+                  // 🌱 Section 1: What's Your Dosha?
+                  const SectionHeader(
+                    title: "What's Your Dosha?",
+                    subtitle: "Share your current health concerns & goals.",
+                    icon: Icons.spa,
+                  ),
+                  const SizedBox(height: 14),
+                  if (_doshaResult != null)
+                    _doshaResultCard(_doshaResult!)
+                  else
+                    AyurCard(
+                      color: AppColors.primaryLight,
+                      child: Column(
+                        children: [
+                          const Text(
+                            "Discover your Prakriti — your unique balance of Vata, Pitta and Kapha — with a short 30-question quiz.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 14, height: 1.5),
+                          ),
+                          const SizedBox(height: 14),
+                          ElevatedButton.icon(
+                            onPressed: _openQuiz,
+                            icon: const Icon(Icons.self_improvement, size: 26),
+                            label: const Text(
+                              "Let's Check It",
+                              style: TextStyle(fontSize: 17),
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+
+                  const SizedBox(height: 28),
+                  // 📸 Section 2: Add Visual Insights
+                  const SectionHeader(
+                    title: "Add Visual Insights",
+                    subtitle: "Photos can help us understand better.",
+                    icon: Icons.photo_camera_outlined,
+                  ),
+                  const SizedBox(height: 14),
+
+                  AyurCard(
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Expanded(
+                              child: _mediaButton(Icons.camera_alt,
+                                  "Take Photo", AppColors.primary,
+                                  () => _pickMedia(ImageSource.camera)),
+                            ),
+                            Expanded(
+                              child: _mediaButton(Icons.photo_library,
+                                  "Upload", AppColors.saffron,
+                                  () => _pickMedia(ImageSource.gallery)),
+                            ),
+                            Expanded(
+                              child: _mediaButton(Icons.videocam,
+                                  "Record Video", AppColors.textMuted, () {}),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        _mediaFiles.isEmpty
+                            ? const Text(
+                                "Tap to add photos or videos",
+                                style: TextStyle(color: AppColors.textMuted),
+                              )
+                            : SizedBox(
+                                height: 90,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: _mediaFiles.length,
+                                  itemBuilder: (context, index) => Stack(
+                                    children: [
+                                      Container(
+                                        margin: const EdgeInsets.all(6),
+                                        width: 80,
+                                        height: 80,
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                              color: AppColors.sand, width: 2),
+                                          image: DecorationImage(
+                                            image:
+                                                FileImage(_mediaFiles[index]),
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        right: 4,
+                                        top: 4,
+                                        child: GestureDetector(
+                                          onTap: () => _removeMedia(index),
+                                          child: Container(
+                                            decoration: const BoxDecoration(
+                                              color: AppColors.terracotta,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(Icons.close,
+                                                color: Colors.white, size: 16),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                      ],
                     ),
                   ),
 
                   const SizedBox(height: 28),
-                  // 🌱 Section 1: What's on your mind?
-                  _sectionTitle("What's Your Dosha?", "Share your current health concerns & goals."),
-                  const SizedBox(height: 10),
-                Center(
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(245, 54, 111, 139),
-                        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        elevation: 6,
-                      ),
-                      onPressed: (){
-                        Navigator.push(context, MaterialPageRoute(builder: (context)=>QuizScreen()
-                          
-                        ),);
-                      },
-                      icon: const Icon(Icons.boy_rounded, color: Colors.white, size: 30,),
-                      label: const Text(
-                        "Let's Check It",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                 
-
-                  const SizedBox(height: 24),
-                  // 📸 Section 2: Add Visual Insights
-                  _sectionTitle("Add Visual Insights", "Photos can help us understand better."),
-                  const SizedBox(height: 12),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _mediaButton(Icons.camera_alt, "Take Photo", const Color.fromARGB(245, 52, 112, 142),
-                          () => _pickMedia(ImageSource.camera)),
-                      _mediaButton(Icons.photo_library, "Upload", const Color.fromARGB(245, 69, 114, 137),
-                          () => _pickMedia(ImageSource.gallery)),
-                      _mediaButton(Icons.videocam, "Record Video", Colors.blueGrey.shade300, () {}),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-
-                  _mediaFiles.isEmpty
-                      ? const Center(
-                          child: Text(
-                            "Tap to add photos or videos",
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        )
-                      : SizedBox(
-                          height: 90,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: _mediaFiles.length,
-                            itemBuilder: (context, index) => Stack(
-                              children: [
-                                Container(
-                                  margin: const EdgeInsets.all(6),
-                                  width: 80,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    image: DecorationImage(
-                                      image: FileImage(_mediaFiles[index]),
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-                                Positioned(
-                                  right: 4,
-                                  top: 4,
-                                  child: GestureDetector(
-                                    onTap: () => _removeMedia(index),
-                                    child: Container(
-                                      decoration: const BoxDecoration(
-                                        color: Colors.black54,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(Icons.close, color: Colors.white, size: 16),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                  const SizedBox(height: 24),
                   // 🌿 Section 3: About You
-                  _sectionTitle("About You", "Current Stress Level"),
-                  const SizedBox(height: 10),
+                  const SectionHeader(
+                    title: "About You",
+                    subtitle: "Current Stress Level",
+                    icon: Icons.favorite_border,
+                  ),
+                  const SizedBox(height: 14),
 
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final isWide = constraints.maxWidth > 700;
-                      return Flex(
-                        direction: isWide ? Axis.horizontal : Axis.vertical,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: isWide ? 1 : 0,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    const Text("🙂"),
-                                    Expanded(
-                                      child: Slider(
-                                        value: _stressLevel,
-                                        min: 0,
-                                        max: 4,
-                                        divisions: 4,
-                                        activeColor: const Color.fromARGB(245, 54, 111, 139),
-                                        onChanged: (v) => setState(() => _stressLevel = v),
+                  AyurCard(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWide = constraints.maxWidth > 700;
+                        return Flex(
+                          direction: isWide ? Axis.horizontal : Axis.vertical,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: isWide ? 1 : 0,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Text("🙂",
+                                          style: TextStyle(fontSize: 20)),
+                                      Expanded(
+                                        child: Slider(
+                                          value: _stressLevel,
+                                          min: 0,
+                                          max: 4,
+                                          divisions: 4,
+                                          onChanged: (v) =>
+                                              setState(() => _stressLevel = v),
+                                        ),
                                       ),
-                                    ),
-                                    const Text("😣"),
-                                  ],
-                                ),
-                                Text(
-                                  ["Low", "Mild", "Moderate", "High", "Very High"][_stressLevel.toInt()],
-                                  style: TextStyle(color: const Color.fromARGB(245, 54, 111, 139), fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (isWide) const SizedBox(width: 20) else const SizedBox(height: 20),
-                          Expanded(
-                            flex: isWide ? 1 : 0,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: _dietPrefs.map((pref) {
-                                    final isSelected = _selectedDietPrefs.contains(pref);
-                                    return ChoiceChip(
-                                      label: Text(pref),
-                                      labelStyle: TextStyle(
-                                        color: isSelected ? Colors.white : Colors.black87,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                      selected: isSelected,
-                                      selectedColor: Colors.teal.shade400,
-                                      backgroundColor: Colors.grey.shade200,
-                                      onSelected: (sel) {
-                                        setState(() {
-                                          sel
-                                              ? _selectedDietPrefs.add(pref)
-                                              : _selectedDietPrefs.remove(pref);
-                                        });
-                                      },
-                                    );
-                                  }).toList(),
-                                ),
-                                const SizedBox(height: 16),
-                                DropdownButtonFormField<String>(
-                                  value: _selectedGoal,
-                                  decoration: InputDecoration(
-                                    labelText: "Primary Goal",
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    filled: true,
-                                    fillColor: Colors.white,
+                                      const Text("😣",
+                                          style: TextStyle(fontSize: 20)),
+                                    ],
                                   ),
-                                  items: _goals
-                                      .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                                      .toList(),
-                                  onChanged: (v) => setState(() => _selectedGoal = v),
-                                ),
-                              ],
+                                  Center(
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 14, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.saffronLight,
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        [
+                                          "Low",
+                                          "Mild",
+                                          "Moderate",
+                                          "High",
+                                          "Very High"
+                                        ][_stressLevel.toInt()],
+                                        style: const TextStyle(
+                                            color: AppColors.terracotta,
+                                            fontWeight: FontWeight.w700),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
+                            if (isWide)
+                              const SizedBox(width: 20)
+                            else
+                              const SizedBox(height: 20),
+                            Expanded(
+                              flex: isWide ? 1 : 0,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    "Diet Preferences",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primaryDark,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: _dietPrefs.map((pref) {
+                                      final isSelected =
+                                          _selectedDietPrefs.contains(pref);
+                                      return ChoiceChip(
+                                        label: Text(pref),
+                                        labelStyle: TextStyle(
+                                          color: isSelected
+                                              ? Colors.white
+                                              : AppColors.text,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                        selected: isSelected,
+                                        onSelected: (sel) {
+                                          setState(() {
+                                            sel
+                                                ? _selectedDietPrefs.add(pref)
+                                                : _selectedDietPrefs
+                                                    .remove(pref);
+                                          });
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
+                                  const SizedBox(height: 18),
+                                  DropdownButtonFormField<String>(
+                                    initialValue: _selectedGoal,
+                                    isExpanded: true,
+                                    decoration: const InputDecoration(
+                                      labelText: "Primary Goal",
+                                      prefixIcon: Icon(Icons.flag_outlined,
+                                          color: AppColors.saffron),
+                                    ),
+                                    items: _goals
+                                        .map((g) => DropdownMenuItem(
+                                            value: g, child: Text(g)))
+                                        .toList(),
+                                    onChanged: (v) =>
+                                        setState(() => _selectedGoal = v),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
 
                   const SizedBox(height: 30),
                   // 🌸 Footer
-                  Center(
+                  SizedBox(
+                    width: double.infinity,
                     child: ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color.fromARGB(245, 54, 111, 139),
-                        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        elevation: 6,
+                        backgroundColor: AppColors.saffron,
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        elevation: 4,
                       ),
-                      onPressed: () {},
-                      icon: const Icon(Icons.eco, color: Colors.white),
+                      onPressed: _getPersonalizedPlan,
+                      icon: const Icon(Icons.eco),
                       label: const Text(
                         "Get Personalized Plan",
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                        style: TextStyle(fontSize: 18),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  if (_lastPlan != null)
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () => _openPlan(_lastPlan!),
+                        icon: const Icon(Icons.history, size: 18),
+                        label: Text(
+                          "View last plan (${DateFormat('d MMM, h:mm a').format(_lastPlan!.createdAt)})",
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 4),
                   Center(
                     child: TextButton(
                       onPressed: () {},
                       child: const Text(
                         "Learn more about our AI suggestions",
-                        style: TextStyle(color: const Color.fromARGB(245, 54, 111, 139)),
+                        style: TextStyle(color: AppColors.textMuted),
                       ),
                     ),
                   ),
@@ -299,34 +501,29 @@ class _VedaReportScreenState extends State<VedaReportScreen> {
     );
   }
 
-  Widget _mediaButton(IconData icon, String text, Color color, VoidCallback onTap) {
+  Widget _mediaButton(
+      IconData icon, String text, Color color, VoidCallback onTap) {
     return Column(
       children: [
         GestureDetector(
           onTap: onTap,
-          child: CircleAvatar(
-            radius: 28,
-            backgroundColor: color.withOpacity(0.8),
-            child: Icon(icon, color: Colors.white, size: 28),
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border: Border.all(color: color.withValues(alpha: 0.4)),
+            ),
+            child: Icon(icon, color: color, size: 26),
           ),
         ),
-        const SizedBox(height: 4),
-        Text(text, style: const TextStyle(fontSize: 13)),
-      ],
-    );
-  }
-
-  Widget _sectionTitle(String title, String subtitle) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style:
-              TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: const Color.fromARGB(245, 54, 111, 139)),
-        ),
         const SizedBox(height: 6),
-        Text(subtitle, style: const TextStyle(color: Colors.black54)),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: const TextStyle(fontSize: 13, color: AppColors.text),
+        ),
       ],
     );
   }

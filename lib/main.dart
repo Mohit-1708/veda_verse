@@ -3,7 +3,8 @@ import 'screens/home_screen.dart';
 import 'screens/veda_report_screen.dart';
 import 'screens/consult_screen.dart';
 import 'screens/profile_screen.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'theme/app_theme.dart';
+
 void main() {
   runApp(const VedaVerseApp());
 }
@@ -35,57 +36,99 @@ class _VedaVerseAppState extends State<VedaVerseApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'VedaVerse',
-      theme: ThemeData(
-        primarySwatch: Colors.yellow,
-        textTheme:GoogleFonts.ralewayTextTheme(),
-      ),
-      home: Scaffold( appBar: _selectedIndex==3?null: AppBar(
-        title: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      home: Builder(
+        builder: (context) => Scaffold(
+          appBar: _selectedIndex == 3
+              ? null
+              : AppBar(
+                  centerTitle: false,
+                  titleSpacing: 18,
+                  title: Row(
                     children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.spa, color: Colors.teal, size: 24),
-                          const SizedBox(width: 6),
-                          Text(
-                            "vedaVerse",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.teal.shade700,
-                            ),
-                          ),
-                        ],
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.spa,
+                            color: AppColors.saffronLight, size: 20),
                       ),
-                      Stack(
-                        children: [
-                          InkWell(
-                            child: const CircleAvatar(
-                              radius: 20,
-                              backgroundImage: AssetImage('assets/images/avatar.jpg'),
+                      const SizedBox(width: 10),
+                      Text(
+                        "VedaVerse",
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(
+                              color: AppColors.primaryDark,
+                              fontSize: 24,
+                              letterSpacing: 0.5,
                             ),
-                            onTap: ()=>_onItemTapped(3),
-                          ),
-                        ],
                       ),
                     ],
                   ),
-                  backgroundColor: const Color.fromARGB(245, 198, 209, 203),
-                  
-      ),
-        body: _pages[_selectedIndex],
-        bottomNavigationBar: BottomNavigationBar(
-          backgroundColor: const Color.fromARGB(255, 231, 228, 108),
-          currentIndex: _selectedIndex,
-          selectedItemColor: const Color.fromARGB(255, 236, 134, 44),
-          unselectedItemColor: Colors.grey,
-          onTap: _onItemTapped,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.insert_chart), label: 'Report'),
-            BottomNavigationBarItem(icon: Icon(Icons.health_and_safety), label: 'Consult'),
-            BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
-          ],
+                  actions: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => _onItemTapped(3),
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: const BoxDecoration(
+                            color: AppColors.saffron,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const CircleAvatar(
+                            radius: 18,
+                            backgroundImage:
+                                AssetImage('assets/images/avatar.jpg'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  bottom: const PreferredSize(
+                    preferredSize: Size.fromHeight(1),
+                    child: Divider(height: 1, color: AppColors.sand),
+                  ),
+                ),
+          body: _pages[_selectedIndex],
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: AppColors.sand)),
+            ),
+            child: BottomNavigationBar(
+              currentIndex: _selectedIndex,
+              onTap: _onItemTapped,
+              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.home_outlined),
+                  activeIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.insert_chart_outlined),
+                  activeIcon: Icon(Icons.insert_chart),
+                  label: 'Report',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.health_and_safety_outlined),
+                  activeIcon: Icon(Icons.health_and_safety),
+                  label: 'Consult',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.person_outline),
+                  activeIcon: Icon(Icons.person),
+                  label: 'Profile',
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

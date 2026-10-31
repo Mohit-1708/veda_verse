@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../screens/today_poses_detail_screen.dart';
+import '../theme/app_theme.dart';
+import 'ayur_ui.dart';
 
 class TodayPoses extends StatelessWidget {
   const TodayPoses({super.key});
@@ -9,34 +11,12 @@ class TodayPoses extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
- Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: const Color.fromARGB(255, 202, 211, 216),
-            
-          ),
-          child:
-               SizedBox(
-                width:double.infinity,
-                 child: const Text(
-                    "Today's Yoga Poses",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Color.fromARGB(255, 67, 66, 66),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-               ),
-              
+        const SectionHeader(
+          title: "Today's Yoga Poses",
+          subtitle: "Your daily practice for balance",
+          icon: Icons.self_improvement,
         ),
-
-
-        const SizedBox(height: 1),
-
-        // Wrap card in a SizedBox to define its height
+        const SizedBox(height: 12),
         GestureDetector(
           onTap: () {
             Navigator.push(
@@ -46,31 +26,81 @@ class TodayPoses extends StatelessWidget {
               ),
             );
           },
-          child: SizedBox(
-            height: 180, // 👈 fixed height to prevent unbounded constraints
+          child: Container(
+            height: 180,
             width: double.infinity,
-            child: Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(15),
-              ),
-              clipBehavior: Clip.hardEdge,
-              elevation: 6,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Background image
-                  Image.asset(
-                    'assets/images/yoga_banner.jpg', 
-                    fit: BoxFit.cover,
-                   
+            clipBehavior: Clip.hardEdge,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primaryDark.withValues(alpha: 0.18),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Background image
+                Image.asset(
+                  'assets/images/yoga_banner.jpg',
+                  fit: BoxFit.cover,
+                ),
+                // Herbal green overlay
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.primaryDark.withValues(alpha: 0.85),
+                        AppColors.primaryDark.withValues(alpha: 0.15),
+                      ],
+                      begin: Alignment.bottomLeft,
+                      end: Alignment.topRight,
+                    ),
                   ),
-                  // Dark overlay
-                  Container(
-                    color: Colors.black.withOpacity(0.4),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        "4 poses · 10 minutes",
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              "Begin today's practice",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: const BoxDecoration(
+                              color: AppColors.saffron,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.arrow_forward,
+                                color: Colors.white, size: 20),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                 
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/ayur_ui.dart';
 
 class ConsultScreen extends StatefulWidget {
   const ConsultScreen({super.key});
@@ -20,21 +22,18 @@ class _ConsultScreenState extends State<ConsultScreen> {
       "role": "Ayurvedic Physician",
       "rating": 4.9,
       "reviews": 210,
-      "image": "assets/doctors/priya.png",
     },
     {
       "name": "Yogi Raj",
       "role": "Yoga & Meditation Expert",
       "rating": 4.7,
       "reviews": 155,
-      "image": "assets/doctors/raj.png",
     },
     {
       "name": "Dr. Alok Singh",
       "role": "Holistic Nutritionist",
       "rating": 4.8,
       "reviews": 180,
-      "image": "assets/doctors/alok.png",
     },
   ];
 
@@ -67,115 +66,129 @@ class _ConsultScreenState extends State<ConsultScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor:const Color.fromARGB(179, 209, 214, 214),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 20),
+              const SizedBox(height: 8),
               Center(
-                child: Text(
-                  "Book a Consultation",
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: const Color.fromARGB(245, 45, 103, 132),
-                  ),
+                child: Column(
+                  children: [
+                    Text(
+                      "Book a Consultation",
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium
+                          ?.copyWith(color: AppColors.primaryDark),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      "Guidance from trusted Vaidyas and yoga teachers",
+                      style:
+                          TextStyle(color: AppColors.textMuted, fontSize: 13),
+                    ),
+                    const SizedBox(height: 10),
+                    const OrnamentDivider(width: 100),
+                  ],
                 ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 26),
 
               // 🌿 Meet Our Experts
-              _sectionTitle("Meet Our Experts", "Find the right holistic practitioner for you."),
+              const SectionHeader(
+                title: "Meet Our Experts",
+                subtitle: "Find the right holistic practitioner for you.",
+                icon: Icons.people_outline,
+              ),
               const SizedBox(height: 14),
 
               SizedBox(
-                height: 220,
+                height: 250,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: _experts.length,
                   itemBuilder: (context, index) {
                     final doc = _experts[index];
                     return Container(
-                      width: 180,
-                      
-                      margin: const EdgeInsets.only(right: 14),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.06),
-                            blurRadius: 8,
-                            offset: const Offset(1, 3),
-                          ),
-                        ],
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
+                      width: 175,
+                      margin: const EdgeInsets.only(right: 14, bottom: 6),
+                      child: AyurCard(
                         onTap: () {},
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            children: [
-                              CircleAvatar(
-                                radius: 34,
-                                backgroundImage: AssetImage(doc["image"]),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                doc["name"],
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(
+                                  colors: [
+                                    AppColors.saffron,
+                                    AppColors.terracotta
+                                  ],
                                 ),
                               ),
-                              Text(
-                                doc["role"],
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 12,
-                                ),
-                                textAlign: TextAlign.center,
+                              child: const CircleAvatar(
+                                radius: 32,
+                                backgroundColor: AppColors.primaryLight,
+                                child: Icon(Icons.person,
+                                    size: 36, color: AppColors.primary),
                               ),
-                              const SizedBox(height: 6),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.star,
-                                      color: Colors.amber, size: 16),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    "${doc["rating"]} (${doc["reviews"]})",
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.black54,
-                                    ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              doc["name"],
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: AppColors.primaryDark,
+                              ),
+                            ),
+                            Text(
+                              doc["role"],
+                              style: const TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 12,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.star,
+                                    color: AppColors.saffron, size: 16),
+                                const SizedBox(width: 4),
+                                Text(
+                                  "${doc["rating"]} (${doc["reviews"]})",
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textMuted,
                                   ),
-                                ],
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 4),
+                                visualDensity: VisualDensity.compact,
                               ),
-                              const SizedBox(height: 6),
-                              OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color.fromARGB(245, 54, 111, 139),
-                                  side: const BorderSide(color: const Color.fromARGB(245, 54, 111, 139)),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 4),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                ),
-                                onPressed: () {},
-                                child: const Text(
-                                  "View Profile",
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              )
-                            ],
-                          ),
+                              onPressed: () {},
+                              child: const Text(
+                                "View Profile",
+                                style: TextStyle(fontSize: 12),
+                              ),
+                            )
+                          ],
                         ),
                       ),
                     );
@@ -183,23 +196,22 @@ class _ConsultScreenState extends State<ConsultScreen> {
                 ),
               ),
 
-              const SizedBox(height: 10),
               Center(
                 child: TextButton(
                   onPressed: () {},
-                  child: const Text(
-                    "View All Experts",
-                    style: TextStyle(color: const Color.fromARGB(245, 54, 111, 139)),
-                  ),
+                  child: const Text("View All Experts"),
                 ),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
 
               // 🌸 Select Service
-              _sectionTitle("Select Your Service",
-                  "What kind of consultation do you need?"),
-              const SizedBox(height: 10),
+              const SectionHeader(
+                title: "Select Your Service",
+                subtitle: "What kind of consultation do you need?",
+                icon: Icons.medical_services_outlined,
+              ),
+              const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -210,10 +222,8 @@ class _ConsultScreenState extends State<ConsultScreen> {
                     selected: selected,
                     onSelected: (val) =>
                         setState(() => _selectedService = service),
-                    selectedColor: const Color.fromARGB(245, 54, 111, 139),
-                    backgroundColor: Colors.grey.shade200,
                     labelStyle: TextStyle(
-                      color: selected ? Colors.white : Colors.black87,
+                      color: selected ? Colors.white : AppColors.text,
                       fontWeight: FontWeight.w500,
                     ),
                   );
@@ -222,14 +232,12 @@ class _ConsultScreenState extends State<ConsultScreen> {
 
               const SizedBox(height: 20),
               DropdownButtonFormField<String>(
-                value: _selectedType,
-                decoration: InputDecoration(
+                initialValue: _selectedType,
+                isExpanded: true,
+                decoration: const InputDecoration(
                   labelText: "Consultation Type",
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
+                  prefixIcon:
+                      Icon(Icons.videocam_outlined, color: AppColors.saffron),
                 ),
                 items: _consultationTypes
                     .map((type) =>
@@ -238,41 +246,63 @@ class _ConsultScreenState extends State<ConsultScreen> {
                 onChanged: (v) => setState(() => _selectedType = v),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 28),
 
               // 🗓 Choose Slot
-              _sectionTitle("Choose Your Slot", "When would you like to meet?"),
-              const SizedBox(height: 10),
+              const SectionHeader(
+                title: "Choose Your Slot",
+                subtitle: "When would you like to meet?",
+                icon: Icons.calendar_month_outlined,
+              ),
+              const SizedBox(height: 14),
 
               SizedBox(
-                height: 60,
+                height: 64,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: _availableDates.length,
                   itemBuilder: (context, index) {
                     final date = _availableDates[index];
                     final selected = _selectedDate == date;
+                    final parts = date.split(", ");
                     return GestureDetector(
                       onTap: () => setState(() => _selectedDate = date),
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 74,
                         margin: const EdgeInsets.only(right: 10),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(
-                          color: selected
-                              ? const Color.fromARGB(245, 54, 111, 139)
-                              : Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Center(
-                          child: Text(
-                            date,
-                            style: TextStyle(
-                              color:
-                                  selected ? Colors.white : Colors.grey.shade800,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color:
+                              selected ? AppColors.primary : AppColors.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color:
+                                selected ? AppColors.primary : AppColors.sand,
                           ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              parts.first,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: selected
+                                    ? AppColors.saffronLight
+                                    : AppColors.textMuted,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              parts.last,
+                              style: TextStyle(
+                                color: selected
+                                    ? Colors.white
+                                    : AppColors.primaryDark,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     );
@@ -290,10 +320,13 @@ class _ConsultScreenState extends State<ConsultScreen> {
                     return ChoiceChip(
                       label: Text(time),
                       selected: selected,
-                      selectedColor: const Color.fromARGB(245, 54, 111, 139),
+                      avatar: Icon(Icons.access_time,
+                          size: 16,
+                          color: selected ? Colors.white : AppColors.saffron),
+                      showCheckmark: false,
                       onSelected: (val) => setState(() => _selectedTime = time),
                       labelStyle: TextStyle(
-                        color: selected ? Colors.white : Colors.black,
+                        color: selected ? Colors.white : AppColors.text,
                       ),
                     );
                   }).toList(),
@@ -302,36 +335,48 @@ class _ConsultScreenState extends State<ConsultScreen> {
               const SizedBox(height: 8),
               const Text(
                 "All times are in your local timezone.",
-                style: TextStyle(color: Colors.black54, fontSize: 12),
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12),
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 28),
 
               // 🧘 Summary
-              _sectionTitle("Summary & Payment", "Your appointment details."),
-              const SizedBox(height: 10),
-              _summaryTile("Doctor", "Dr. Priya Sharma"),
-              _summaryTile("Service", "Ayurveda Consultation (Video Call, 30 min)"),
-              _summaryTile("Date & Time", "Wed, Oct 25, 2:00 PM"),
-              _summaryTile("Price", "₹49.00"),
+              const SectionHeader(
+                title: "Summary & Payment",
+                subtitle: "Your appointment details.",
+                icon: Icons.receipt_long_outlined,
+              ),
+              const SizedBox(height: 14),
+              AyurCard(
+                child: Column(
+                  children: [
+                    _summaryTile("Doctor", "Dr. Priya Sharma"),
+                    _summaryTile(
+                        "Service", "Ayurveda Consultation (Video Call, 30 min)"),
+                    _summaryTile("Date & Time", "Wed, Oct 25, 2:00 PM"),
+                    const Divider(height: 20),
+                    _summaryTile("Price", "₹49.00", highlight: true),
+                  ],
+                ),
+              ),
 
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Checkbox(
                     value: _agreePolicy,
-                    activeColor: const Color.fromARGB(245, 54, 111, 139),
                     onChanged: (val) => setState(() => _agreePolicy = val!),
                   ),
                   Expanded(
                     child: RichText(
                       text: const TextSpan(
                         text: "I agree to the ",
-                        style: TextStyle(color: Colors.black87),
+                        style: TextStyle(color: AppColors.text),
                         children: [
                           TextSpan(
                             text: "cancellation policy.",
                             style: TextStyle(
-                              color: const Color.fromARGB(245, 54, 111, 139),
+                              color: AppColors.primary,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -342,25 +387,20 @@ class _ConsultScreenState extends State<ConsultScreen> {
                 ],
               ),
 
-              const SizedBox(height: 20),
-              Center(
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color.fromARGB(245, 54, 111, 139),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 40, vertical: 16),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30)),
-                    elevation: 6,
+                    backgroundColor: AppColors.saffron,
+                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    elevation: 4,
                   ),
                   onPressed: _agreePolicy ? () {} : null,
-                  icon: const Icon(Icons.calendar_today, color: Colors.white),
+                  icon: const Icon(Icons.calendar_today),
                   label: const Text(
                     "Confirm Booking",
-                    style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white),
+                    style: TextStyle(fontSize: 18),
                   ),
                 ),
               ),
@@ -371,35 +411,28 @@ class _ConsultScreenState extends State<ConsultScreen> {
     );
   }
 
-  Widget _sectionTitle(String title, String subtitle) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title,
-            style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color:const Color.fromARGB(245, 54, 111, 139))),
-        const SizedBox(height: 4),
-        Text(subtitle, style: const TextStyle(color: Colors.black54)),
-      ],
-    );
-  }
-
-  Widget _summaryTile(String label, String value) {
+  Widget _summaryTile(String label, String value, {bool highlight = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             flex: 2,
             child: Text(label,
                 style: const TextStyle(
-                    fontWeight: FontWeight.w600, color: Colors.black87)),
+                    fontWeight: FontWeight.w600, color: AppColors.textMuted)),
           ),
           Expanded(
             flex: 3,
-            child: Text(value, style: const TextStyle(color: Colors.black54)),
+            child: Text(
+              value,
+              style: TextStyle(
+                color: highlight ? AppColors.terracotta : AppColors.text,
+                fontWeight: highlight ? FontWeight.bold : FontWeight.normal,
+                fontSize: highlight ? 17 : 14,
+              ),
+            ),
           ),
         ],
       ),

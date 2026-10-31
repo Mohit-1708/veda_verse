@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+import '../theme/app_theme.dart';
+import '../widgets/ayur_ui.dart';
 
 class YogaPoseDetailScreen extends StatefulWidget {
   final String name;
@@ -47,18 +49,9 @@ class _YogaPoseDetailScreenState extends State<YogaPoseDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final themeColor = const Color.fromARGB(179, 209, 214, 214);
-
     return Scaffold(
-      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: Text(
-          widget.name,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: themeColor,
-        elevation: 3,
-        centerTitle: true,
+        title: Text(widget.name),
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -67,23 +60,27 @@ class _YogaPoseDetailScreenState extends State<YogaPoseDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /// --- YouTube Player ---
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+              Container(
+                clipBehavior: Clip.hardEdge,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.sand, width: 2),
+                ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     YoutubePlayer(
                       controller: _controller,
                       showVideoProgressIndicator: true,
-                      progressIndicatorColor: themeColor,
-                      progressColors: ProgressBarColors(
-                        playedColor: Colors.greenAccent,
-                        handleColor: themeColor,
+                      progressIndicatorColor: AppColors.saffron,
+                      progressColors: const ProgressBarColors(
+                        playedColor: AppColors.saffron,
+                        handleColor: AppColors.terracotta,
                       ),
                     ),
                     if (!_isPlayerReady)
                       const CircularProgressIndicator(
-                        color: Colors.greenAccent,
+                        color: AppColors.saffron,
                       ),
                   ],
                 ),
@@ -94,54 +91,44 @@ class _YogaPoseDetailScreenState extends State<YogaPoseDetailScreen> {
               /// --- Pose Name ---
               Text(
                 widget.name,
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: themeColor,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: AppColors.primaryDark,
+                    ),
               ),
+              const SizedBox(height: 8),
+              const OrnamentDivider(),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
 
               /// --- Description ---
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(14.0),
-                  child: Text(
-                    widget.description,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      height: 1.6,
-                      color: Colors.black87,
-                    ),
-                  ),
+              AyurCard(
+                child: Text(
+                  widget.description,
+                  style: const TextStyle(fontSize: 16, height: 1.6),
                 ),
               ),
 
               const SizedBox(height: 24),
 
               /// --- Benefits ---
-              _buildSectionTitle("Benefits", Icons.spa, themeColor),
+              const SectionHeader(title: "Benefits", icon: Icons.spa),
               _buildBulletPoints([
                 "Improves flexibility and strengthens muscles.",
                 "Enhances posture, balance, and focus.",
                 "Relieves stress and promotes relaxation.",
                 "Increases blood flow and lung capacity."
-              ]),
+              ], Icons.eco, AppColors.kapha),
 
               const SizedBox(height: 24),
 
               /// --- Precautions ---
-              _buildSectionTitle("Precautions", Icons.warning_amber_rounded, Colors.orange),
+              const SectionHeader(
+                  title: "Precautions", icon: Icons.warning_amber_rounded),
               _buildBulletPoints([
                 "Avoid if you have recent injuries or back pain.",
                 "Do not overstretch — maintain comfort level.",
                 "Consult a doctor before practicing during pregnancy.",
-              ]),
+              ], Icons.error_outline, AppColors.terracotta),
 
               const SizedBox(height: 30),
 
@@ -149,15 +136,15 @@ class _YogaPoseDetailScreenState extends State<YogaPoseDetailScreen> {
               Center(
                 child: Column(
                   children: [
-                    const Icon(Icons.self_improvement, size: 40, color: Colors.teal),
+                    const Icon(Icons.self_improvement,
+                        size: 40, color: AppColors.saffron),
                     const SizedBox(height: 8),
                     Text(
                       "Practice mindfully 🌿",
-                      style: TextStyle(
-                        color: themeColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: AppColors.primary,
+                            fontSize: 18,
+                          ),
                     ),
                     const SizedBox(height: 10),
                   ],
@@ -170,28 +157,10 @@ class _YogaPoseDetailScreenState extends State<YogaPoseDetailScreen> {
     );
   }
 
-  /// Helper for section headers
-  Widget _buildSectionTitle(String title, IconData icon, Color color) {
-    return Row(
-      children: [
-        Icon(icon, color: color, size: 22),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: color,
-          ),
-        ),
-      ],
-    );
-  }
-
   /// Helper for bullet-point text
-  Widget _buildBulletPoints(List<String> points) {
+  Widget _buildBulletPoints(List<String> points, IconData icon, Color color) {
     return Padding(
-      padding: const EdgeInsets.only(left: 8, top: 8),
+      padding: const EdgeInsets.only(left: 8, top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: points.map((p) {
@@ -200,12 +169,12 @@ class _YogaPoseDetailScreenState extends State<YogaPoseDetailScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text("•  ",
-                    style: TextStyle(fontSize: 16, color: Colors.black87)),
+                Icon(icon, size: 18, color: color),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     p,
-                    style: const TextStyle(fontSize: 16, color: Colors.black87),
+                    style: const TextStyle(fontSize: 15, height: 1.4),
                   ),
                 ),
               ],

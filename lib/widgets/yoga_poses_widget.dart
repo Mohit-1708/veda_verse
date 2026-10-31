@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../screens/yoga_pose_detail_screen.dart';
+import '../theme/app_theme.dart';
+import 'ayur_ui.dart';
 
 class YogaPosesWidget extends StatefulWidget {
   const YogaPosesWidget({super.key});
@@ -43,34 +45,22 @@ class _YogaPosesWidgetState extends State<YogaPosesWidget> {
   }
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: const Color.fromARGB(255, 202, 211, 216),
-            
-          ),
-          child:
-               SizedBox(
-                width:double.infinity,
-                 child: const Text(
-                    "Yoga Pose Tutorial",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Color.fromARGB(255, 67, 66, 66),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-               ),
-              
+        const SectionHeader(
+          title: "Yoga Pose Tutorial",
+          subtitle: "Learn each asana step by step",
+          icon: Icons.play_circle_outline,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
 
         SizedBox(
           height: 220,
@@ -109,13 +99,20 @@ class _YogaPosesWidgetState extends State<YogaPosesWidget> {
                       ),
                     );
                   },
-                  child: Card(
-                    
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 6,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
                     clipBehavior: Clip.hardEdge,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: AppColors.sand, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryDark.withValues(alpha: 0.15),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -123,12 +120,14 @@ class _YogaPosesWidgetState extends State<YogaPosesWidget> {
                         Image.network(
                           getYoutubeThumbnail(pose['videoId']!),
                           fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(color: AppColors.primaryLight),
                         ),
                         Container(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                Colors.black.withOpacity(0.5),
+                                AppColors.primaryDark.withValues(alpha: 0.85),
                                 Colors.transparent
                               ],
                               begin: Alignment.bottomCenter,
@@ -136,17 +135,30 @@ class _YogaPosesWidgetState extends State<YogaPosesWidget> {
                             ),
                           ),
                         ),
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.saffron.withValues(alpha: 0.9),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.play_arrow,
+                                size: 30, color: Colors.white),
+                          ),
+                        ),
                         Align(
                           alignment: Alignment.bottomLeft,
                           child: Padding(
-                            padding: const EdgeInsets.all(12.0),
+                            padding: const EdgeInsets.all(14.0),
                             child: Text(
                               pose['name']!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                  ),
                             ),
                           ),
                         ),

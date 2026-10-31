@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import '../services/dosha_predictor.dart';
+import '../services/report_storage.dart';
+import '../theme/app_theme.dart';
+import '../widgets/ayur_ui.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
@@ -10,6 +14,8 @@ class QuizScreen extends StatefulWidget {
 class _QuizScreenState extends State<QuizScreen> {
   int currentQuestionIndex = 0;
   final Map<int, String> selectedAnswers = {};
+  final DoshaPredictor _predictor = DoshaPredictor.create();
+  bool _isSubmitting = false;
 
  final List<Map<String, dynamic>> questions = [
   {
@@ -143,7 +149,7 @@ class _QuizScreenState extends State<QuizScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Please select an answer before proceeding."),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: AppColors.terracotta,
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: 2),
         ),
@@ -172,166 +178,222 @@ class _QuizScreenState extends State<QuizScreen> {
     });
   }
 
+  Future<void> submitQuiz() async {
+    if (selectedAnswers.length < questions.length) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please answer all questions before submitting."),
+          backgroundColor: AppColors.terracotta,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    // Answers as 0 (A), 1 (B), 2 (C), in question order.
+    final answers = List.generate(
+      questions.length,
+      (i) => selectedAnswers[i]!.codeUnitAt(0) - 'A'.codeUnitAt(0),
+    );
+    final result = await _predictor.predict(answers);
+    final saved = SavedDoshaResult(result: result, takenAt: DateTime.now());
+    await ReportStorage.saveDoshaResult(saved);
+
+    if (!mounted) return;
+    // Close the quiz and hand the result back to the Report screen.
+    Navigator.pop(context, saved);
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentQ = questions[currentQuestionIndex];
     final selected = selectedAnswers[currentQuestionIndex];
+    final isLast = currentQuestionIndex == questions.length - 1;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          "Dosha Quiz",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        centerTitle: true,
-        backgroundColor: const Color.fromARGB(245, 54, 111, 139),
+        title: const Text("Dosha Quiz"),
       ),
-      body: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: const BoxDecoration(
-          color: Color.fromARGB(179, 209, 214, 214),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Question Number
-            Text(
-              "Q${currentQuestionIndex + 1}/${questions.length}",
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Color.fromARGB(245, 54, 111, 139),
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            // Question Text
-            Text(
-              currentQ["question"],
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            // Options
-            ...List.generate(currentQ["options"].length, (i) {
-              final optionLetter = String.fromCharCode(65 + i); // A, B, C
-              final optionText = currentQ["options"][i];
-              final isSelected = selected == optionLetter;
-
-              return GestureDetector(
-                onTap: () => selectAnswer(optionLetter),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    color: isSelected
-                        ? const Color.fromARGB(245, 54, 111, 139)
-                        : Colors.white,
-                    border: Border.all(
-                      color: isSelected
-                          ? const Color.fromARGB(245, 54, 111, 139)
-                          : Colors.grey.shade300,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Question Number and progress
+              Row(
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.saffronLight,
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
-                        blurRadius: 4,
-                        offset: const Offset(2, 3),
+                    child: Text(
+                      "Q${currentQuestionIndex + 1}/${questions.length}",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.terracotta,
                       ),
-                    ],
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: isSelected
-                            ? Colors.white
-                            : const Color.fromARGB(245, 217, 236, 246),
-                        child: Text(
-                          optionLetter,
-                          style: TextStyle(
-                            color: isSelected
-                                ? const Color.fromARGB(245, 54, 111, 139)
-                                : Colors.black,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          optionText,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: isSelected ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ],
+                  const Spacer(),
+                  const Text(
+                    "Prakriti Assessment",
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: (currentQuestionIndex + 1) / questions.length,
+                  minHeight: 6,
                 ),
-              );
-            }),
+              ),
+              const SizedBox(height: 24),
 
-            const SizedBox(height: 40),
-
-            // Navigation Buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                IconButton(
-                  onPressed: prevQuestion,
-                  icon: const Icon(Icons.arrow_back_ios_new),
-                  color: currentQuestionIndex == 0
-                      ? Colors.grey
-                      : const Color.fromARGB(245, 54, 111, 139),
-                ),
-                TextButton(
-                  onPressed: currentQuestionIndex == questions.length - 1
-                      ? () {
-                          // Submit logic
-                          if (selectedAnswers.length < questions.length) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                    "Please answer all questions before submitting."),
-                                backgroundColor: Colors.orangeAccent,
+              // Question Text
+              AyurCard(
+                color: AppColors.primaryLight,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 24, horizontal: 18),
+                child: Column(
+                  children: [
+                    const Icon(Icons.spa, color: AppColors.primary, size: 28),
+                    const SizedBox(height: 10),
+                    Text(
+                      currentQ["question"],
+                      textAlign: TextAlign.center,
+                      style:
+                          Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                color: AppColors.primaryDark,
                               ),
-                            );
-                            return;
-                          }
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Quiz submitted successfully! 🎉"),
-                            ),
-                          );
-                        }
-                      : nextQuestion,
-                  child: Row(
-                    children: [
-                      Text(
-                        currentQuestionIndex == questions.length - 1
-                            ? "Submit"
-                            : "Next",
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 20),
+
+              // Options
+              ...List.generate(currentQ["options"].length, (i) {
+                final optionLetter = String.fromCharCode(65 + i); // A, B, C
+                final optionText = currentQ["options"][i];
+                final isSelected = selected == optionLetter;
+
+                return GestureDetector(
+                  onTap: () => selectAnswer(optionLetter),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 14, horizontal: 16),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      color: isSelected ? AppColors.primary : AppColors.surface,
+                      border: Border.all(
+                        color: isSelected ? AppColors.primary : AppColors.sand,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryDark
+                              .withValues(alpha: isSelected ? 0.2 : 0.05),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 16,
+                          backgroundColor: isSelected
+                              ? AppColors.saffron
+                              : AppColors.saffronLight,
+                          child: Text(
+                            optionLetter,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? Colors.white
+                                  : AppColors.terracotta,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            optionText,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: isSelected ? Colors.white : AppColors.text,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                        ),
+                        if (isSelected)
+                          const Icon(Icons.check_circle,
+                              color: AppColors.saffronLight, size: 20),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+
+      // Navigation Buttons
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(top: BorderSide(color: AppColors.sand)),
+          ),
+          child: Row(
+            children: [
+              OutlinedButton.icon(
+                onPressed: currentQuestionIndex == 0 ? null : prevQuestion,
+                icon: const Icon(Icons.arrow_back_ios_new, size: 16),
+                label: const Text("Back"),
+                style: OutlinedButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                ),
+              ),
+              const Spacer(),
+              ElevatedButton(
+                onPressed: _isSubmitting
+                    ? null
+                    : isLast
+                        ? submitQuiz
+                        : nextQuestion,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isLast ? AppColors.saffron : null,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(isLast ? "Submit" : "Next"),
+                    const SizedBox(width: 6),
+                    Icon(
+                      isLast ? Icons.check : Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

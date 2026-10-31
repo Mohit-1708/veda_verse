@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:veda_verse/widgets/jadi_buti_widget.dart';
 import 'package:veda_verse/widgets/yoga_poses_widget.dart';
+import '../theme/app_theme.dart';
 import '../widgets/streak_bar.dart';
 import '../widgets/todays_poses.dart';
 
@@ -47,146 +48,135 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-     
-      body: Container(
-        decoration: BoxDecoration(
-          color: const Color.fromARGB(179, 209, 214, 214)
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 🌼 Animated Welcome Section
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: SlideTransition(
+                  position: _slideAnimation,
+                  child: _welcomeBanner(context),
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              // 🔥 Streak Bar
+              const StreakBar(streakDays: 2, totalDays: 30),
+
+              const SizedBox(height: 26),
+
+              // 🧘‍♀️ Today's Poses
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: const TodayPoses(),
+              ),
+
+              const SizedBox(height: 26),
+
+              // 🌿 Jadi Buti Section
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: const JadiButiWidget(),
+              ),
+
+              const SizedBox(height: 26),
+
+              // 🎥 Yoga Pose Tutorials Section
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: const YogaPosesWidget(),
+              ),
+            ],
+          ),
         ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+      ),
+    );
+  }
+
+  Widget _welcomeBanner(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.hardEdge,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: const LinearGradient(
+          colors: [AppColors.primaryDark, AppColors.primary],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Decorative leaves in the corners
+          Positioned(
+            right: -18,
+            top: -18,
+            child: Icon(Icons.spa,
+                size: 120, color: Colors.white.withValues(alpha: 0.08)),
+          ),
+          Positioned(
+            left: -10,
+            bottom: -14,
+            child: Icon(Icons.eco,
+                size: 70, color: Colors.white.withValues(alpha: 0.06)),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 🌼 Animated Welcome Section
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: SlideTransition(
-                    position: _slideAnimation,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 20,
-                        horizontal: 16,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.8),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.green.withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-
-                            children: [
-                              const Icon(
-                                Icons.self_improvement,
-                                color: Colors.teal,
-                                size: 36,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: ShaderMask(
-                                  shaderCallback: (bounds) =>
-                                      const LinearGradient(
-                                        colors: [
-                                          Color.fromARGB(255, 19, 19, 19),
-                                          Color.fromARGB(255, 111, 97, 104),
-                                          Color.fromARGB(255, 207, 134, 177),
-                                        ],
-                                      ).createShader(bounds),
-                                  child: const Text(
-                                    'Welcome to VedaVerse',
-                                   
-                                    style: TextStyle(
-
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w900,
-                                      color:
-                                          Colors.white, // Needed for ShaderMask
-                                      letterSpacing: 1,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          // 🌸 Tagline / Slogan
-                          Text(
-                            '“Find your balance between mind, body & nature.”',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[800],
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          // 🌿 Optional animated divider
-                          Container(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 80,
-                              vertical: 4,
-                            ),
-                            height: 3,
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [
-                                  Colors.teal,
-                                  Colors.green,
-                                  Colors.lightGreenAccent,
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                const Text(
+                  "🙏  Namaste",
+                  style: TextStyle(
+                    color: AppColors.saffronLight,
+                    fontSize: 14,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-
-                const SizedBox(height: 25),
-
-                // 🔥 Streak Bar
-                const StreakBar(streakDays: 2, totalDays: 30),
-
-                const SizedBox(height: 20),
-
-                // 🧘‍♀️ Today's Poses
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: const TodayPoses(),
+                const SizedBox(height: 6),
+                Text(
+                  'Welcome to VedaVerse',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        fontSize: 26,
+                      ),
                 ),
-
-                const SizedBox(height: 20),
-
-                // 🌿 Jadi Buti Section
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: const JadiButiWidget(),
+                const SizedBox(height: 10),
+                Text(
+                  '“Find your balance between mind, body & nature.”',
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.4,
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
-
-                const SizedBox(height: 20),
-
-                // 🎥 Yoga Pose Tutorials Section
-                FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: const YogaPosesWidget(),
+                const SizedBox(height: 14),
+                Container(
+                  width: 70,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: AppColors.saffron,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

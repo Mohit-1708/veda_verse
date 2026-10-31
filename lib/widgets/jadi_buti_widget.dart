@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../screens/jadi_buti_detail_screen.dart';
+import '../theme/app_theme.dart';
+import 'ayur_ui.dart';
 
 class JadiButiWidget extends StatefulWidget {
   const JadiButiWidget({super.key});
@@ -59,35 +61,22 @@ class _JadiButiWidgetState extends State<JadiButiWidget> {
   ];
 
   @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 🌿 Section Banner
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: const Color.fromARGB(255, 202, 211, 216),
-            
-          ),
-          child:
-               SizedBox(
-                width:double.infinity,
-                 child: const Text(
-                    "Jadi Buti Recommendations",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: Color.fromARGB(255, 67, 66, 66),
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-               ),
-              
+        const SectionHeader(
+          title: "Jadi Buti Recommendations",
+          subtitle: "Healing herbs from the Ayurvedic tradition",
+          icon: Icons.local_florist,
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 8),
 
         // 🌿 Swiping Herb Cards
         SizedBox(
@@ -127,12 +116,20 @@ class _JadiButiWidgetState extends State<JadiButiWidget> {
                       ),
                     );
                   },
-                  child: Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    elevation: 8,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
                     clipBehavior: Clip.hardEdge,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: AppColors.sand, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryDark.withValues(alpha: 0.15),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -141,12 +138,12 @@ class _JadiButiWidgetState extends State<JadiButiWidget> {
                           herb['image']!,
                           fit: BoxFit.cover,
                         ),
-                        // Dark Overlay for Text
+                        // Earthy overlay for text
                         Container(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                Colors.black.withOpacity(0.55),
+                                AppColors.primaryDark.withValues(alpha: 0.9),
                                 Colors.transparent
                               ],
                               begin: Alignment.bottomCenter,
@@ -154,32 +151,55 @@ class _JadiButiWidgetState extends State<JadiButiWidget> {
                             ),
                           ),
                         ),
+                        Positioned(
+                          top: 12,
+                          right: 12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.saffron,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              "Herb",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
                         // Text Content
                         Align(
                           alignment: Alignment.bottomLeft,
                           child: Padding(
-                            padding: const EdgeInsets.all(12.0),
+                            padding: const EdgeInsets.all(14.0),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   herb['name']!,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                  ),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleLarge
+                                      ?.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                      ),
                                 ),
                                 const SizedBox(height: 6),
                                 ...List.generate(
                                   (herb['subDesc'] as List<String>).length,
                                   (i) => Text(
                                     herb['subDesc'][i],
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.85),
                                       fontSize: 13,
-                                      height: 1.2,
+                                      height: 1.3,
                                     ),
                                   ),
                                 ),

@@ -1,78 +1,93 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import 'ayur_ui.dart';
 
 class StreakBar extends StatelessWidget {
-  final int streakDays; 
-  final int totalDays;  
+  final int streakDays;
+  final int totalDays;
 
   const StreakBar({
     super.key,
     required this.streakDays,
-    this.totalDays = 7, 
+    this.totalDays = 7,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color.fromARGB(99, 234, 231, 228), Color.fromARGB(210, 234, 223, 207)],
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return AyurCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          
-          const Text(
-            'Your Streak',
-            style: TextStyle(
-              color: Color.fromARGB(255, 129, 112, 112),
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Your Sadhana Streak',
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: AppColors.primaryDark,
+                        fontSize: 18,
+                      ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.saffronLight,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'Streak: $streakDays days 🔥',
+                  style: const TextStyle(
+                    color: AppColors.terracotta,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-
-         
+          const SizedBox(height: 14),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-             spacing: 14,
+              spacing: 10,
               children: List.generate(totalDays, (index) {
                 bool isCompleted = index < streakDays;
-                return Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: isCompleted
-                          ? Colors.orange
-                          : const Color.fromARGB(255, 81, 78, 78).withOpacity(0.2),
-                      child: isCompleted
-                          ? const Icon(Icons.local_fire_department,
-                              color: Colors.white)
-                          : Text(
-                              '${index + 1}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                return Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: isCompleted
+                        ? const LinearGradient(
+                            colors: [AppColors.saffron, AppColors.terracotta],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : null,
+                    color: isCompleted ? null : AppColors.background,
+                    border: Border.all(
+                      color: isCompleted ? Colors.transparent : AppColors.sand,
                     ),
-                    const SizedBox(height: 5),
-                  ],
+                  ),
+                  child: Center(
+                    child: isCompleted
+                        ? const Icon(Icons.local_fire_department,
+                            color: Colors.white, size: 18)
+                        : Text(
+                            '${index + 1}',
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                  ),
                 );
               }),
-            ),
-          ),
-
-          const SizedBox(height: 6),
-          Text(
-            'Streak: $streakDays days 🔥',
-            style: const TextStyle(
-              color: Color.fromARGB(255, 211, 194, 125),
-              fontSize: 12,
-              fontWeight:  FontWeight.bold,
             ),
           ),
         ],
